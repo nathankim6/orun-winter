@@ -1,6 +1,9 @@
 const $ = id => document.getElementById(id);
 const picked = new Set();
 
+const days = (c, m) => c.on.filter(d => d.startsWith(m + '/')).map(d => d.split('/')[1]).join(', ');
+const wday = d => '일월화수목금토'[new Date(2027, d.split('/')[0] - 1, d.split('/')[1]).getDay()];
+
 $('courses').innerHTML = COURSES.map(c => `
 <article class="card" data-id="${c.id}">
   <img src="${c.img}" alt="${c.book}" width="1080" height="539">
@@ -10,13 +13,13 @@ $('courses').innerHTML = COURSES.map(c => `
     <dl>
       <div><dt>시간</dt><dd>${c.days} ${c.time} <small>회당 80분</small></dd></div>
       <div><dt>기간</dt><dd>${c.dates} <small>설 연휴(~2/12) 휴강</small></dd></div>
-      <div><dt>차시</dt><dd>총 12회 <small>16시간</small></dd></div>
+      <div><dt>수업일</dt><dd>1월 ${days(c, 1)}일<br>2월 ${days(c, 2)}일<br><small>총 12회, 16시간</small></dd></div>
       <div><dt>수강료</dt><dd>${c.fee}</dd></div>
       <div><dt>교재</dt><dd>${c.book} <small>자체 제작, ${c.bookFee}</small></dd></div>
       <div><dt>정원</dt><dd>${c.seats}</dd></div>
     </dl>
-    <details><summary>12차시 커리큘럼 보기</summary>
-      <ol class="plan">${c.plan.map((p, i) => `<li><b>${String(i + 1).padStart(2, '0')}</b>${p}</li>`).join('')}</ol>
+    <details><summary>날짜별 12차시 커리큘럼 보기</summary>
+      <ol class="plan">${c.plan.map((p, i) => `<li><b>${String(i + 1).padStart(2, '0')}</b><time>${c.on[i]} (${wday(c.on[i])})</time><span>${p}</span></li>`).join('')}</ol>
       <p class="parts"><b>교재 구성</b><br>${c.parts.join(' → ')}</p>
       <img class="shot" src="${c.shot}" alt="${c.book} 교재 화면" loading="lazy" width="1000" height="${c.id === 'trap' ? 516 : 468}">
     </details>

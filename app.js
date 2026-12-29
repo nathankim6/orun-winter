@@ -59,9 +59,7 @@ render();
 function say(t) { $('msg').textContent = t; $('msg').hidden = !t; }
 
 const WHY = {
-  not_found: '흑석고 명단에서 찾지 못했습니다. 학생 이름을 다시 확인해 주세요.',
   too_many: '접수가 잠시 멈췄습니다. 10분 뒤에 다시 신청해 주세요.',
-  ambiguous: '같은 이름의 학생이 있어 바로 접수하지 못했습니다. 학원으로 연락해 주세요.',
   invalid: '학생 이름을 확인해 주세요.'
 };
 $('apply').addEventListener('input', () => say(''));
@@ -73,7 +71,7 @@ async function submit(courses) {
   busy = true; say(''); $('send').disabled = $('no').disabled = true; $('send').textContent = '보내는 중…';
   try {
     const r = await rpc('special_lecture_apply', { p_name: name, p_courses: courses, p_memo: $('memo').value.trim() || null });
-    r.ok ? finish(r) : say(WHY[r.reason] || WHY.invalid);
+    r.ok ? finish(r, name) : say(WHY[r.reason] || WHY.invalid);
   } catch (e) { say('연결이 원활하지 않아 접수되지 않았습니다. 잠시 뒤 다시 눌러 주세요.'); }
   busy = false; $('send').disabled = $('no').disabled = false; $('send').textContent = '특강 신청하기';
 }
@@ -84,15 +82,17 @@ $('apply').addEventListener('submit', e => {
 });
 $('no').addEventListener('click', () => submit([]));
 
-function finish(r) {
+function finish(r, name) {
   const got = COURSES.filter(c => r[c.id]), wait = got.some(c => r[c.id] === 'wait');
   $('done').innerHTML = `
     <img src="img/${got.length ? 'bird' : 'magnifier'}.webp" alt="" width="560" height="${got.length ? 269 : 306}">
     <h2>${got.length ? '신청이 접수되었습니다' : '답변해 주셔서 감사합니다'}</h2>
+    <p class="who">학생 이름 <b id="who"></b></p>
     ${got.length ? `<ul class="chosen">${got.map(c => `<li data-id="${c.id}"><b>${c.name}${r[c.id] === 'wait' ? ' (대기)' : ''}</b><span>${c.dates} ${c.days} ${c.time}</span></li>`).join('')}</ul>${wait ? '' : `<div class="price">${got.length === 2 ? priceHtml(2) : priceHtml(1).replace(/<p>.*<\/p>/, '')}</div>`}` : '<p>이번 특강은 신청하지 않는 것으로 접수했습니다.</p>'}
     ${wait ? '<p>정원이 차서 대기로 접수된 수업이 있습니다. 자리가 나면 연락드리겠습니다.</p>' : ''}
-    <p class="fine">내용을 바꾸시려면 같은 이름으로 다시 신청해 주세요. 마지막 내용으로 저장됩니다.</p>
+    <p class="fine">내용을 바꾸시려면 같은 이름으로 다시 신청해 주세요. 마지막 내용으로 저장됩니다. 이름을 잘못 적으셨다면 학원으로 알려 주세요.</p>
     <button class="no" type="button" onclick="location.reload()">다시 신청하기</button>`;
+  $('who').textContent = name;
   $('main').hidden = true; document.querySelector('.top p').hidden = document.querySelector('.deal').hidden = true; $('done').hidden = false; render();
   scrollTo(0, 0); $('done').focus({ preventScroll: true });
 }

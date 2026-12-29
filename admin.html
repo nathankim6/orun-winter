@@ -34,9 +34,9 @@ const mark = (r, k) => !r.responded ? '미응답' : !r[k + '_at'] ? '신청 안 
 async function load() {
   const r = await rpc('special_lecture_list', { p_password: code }); if (!r.ok) return r.reason;
   rows = r.rows; const n = f => rows.filter(f).length;
-  $('sum').innerHTML = [['선지판별', n(r => r.trap_at)], ['패러프레이징', n(r => r.words_at)], ['신청 안 함', n(r => r.responded && !r.trap_at && !r.words_at)], ['미응답', n(r => !r.responded)]].map(([a, b]) => `<li>${a}<b>${b}명</b></li>`).join('');
+  $('sum').innerHTML = [['선지판별', n(r => r.trap_at)], ['패러프레이징', n(r => r.words_at)], ['신청 안 함', n(r => r.responded && !r.trap_at && !r.words_at)], ['미응답', n(r => !r.responded)], ...(n(r => !r.listed) ? [['명단 외', n(r => !r.listed)]] : [])].map(([a, b]) => `<li>${a}<b>${b}명</b></li>`).join('');
   $('rows').replaceChildren(...rows.map(r => { const tr = document.createElement('tr');
-    [r.name, r.grade, mark(r, 'trap'), mark(r, 'words'), r.memo || '', when(r.updated_at)].forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; if (i === 2 || i === 3) td.className = v === '신청' ? 'y' : v.startsWith('대기') ? 'w' : 'q'; tr.append(td); }); return tr; }));
+    [r.name, r.grade, mark(r, 'trap'), mark(r, 'words'), r.memo || '', when(r.updated_at)].forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; if (i === 1 && !r.listed) td.className = 'w'; if (i === 2 || i === 3) td.className = v === '신청' ? 'y' : v.startsWith('대기') ? 'w' : 'q'; tr.append(td); }); return tr; }));
   return 'ok';
 }
 $('login').onsubmit = async e => { e.preventDefault(); code = $('code').value.trim(); let t = '';

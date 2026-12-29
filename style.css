@@ -57,6 +57,7 @@ details[open] summary::after{transform:translateY(2px) rotate(225deg)}
 .pick[aria-pressed=true] i::after{content:"";width:6px;height:12px;border:solid var(--c);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
 
 .play{margin-top:52px}
+.lead{margin:6px 0 0;color:var(--body)}
 .playbox{margin-top:14px;display:grid;grid-template-columns:128px 1fr;gap:18px;align-items:center}
 .cover{width:100%;height:auto;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
 .playbox h3{margin:0;font-size:27px;line-height:1.2;font-weight:900;letter-spacing:-.02em;color:#6A46D6}

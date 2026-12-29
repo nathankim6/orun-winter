@@ -47,24 +47,23 @@ $('courses').addEventListener('click', e => {
 new IntersectionObserver(es => { formSeen = es[0].isIntersecting; render(); }, { rootMargin: '0px 0px -25% 0px' }).observe($('apply'));
 render();
 
-$('last4').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
 function say(t) { $('msg').textContent = t; $('msg').hidden = !t; }
 
 const WHY = {
-  not_found: '명단에서 찾지 못했습니다. 학생 이름과 학원에 등록된 휴대폰 번호 뒤 4자리를 다시 확인해 주세요.',
-  too_many: '확인을 여러 번 시도하셨습니다. 10분 뒤에 다시 신청해 주세요.',
-  invalid: '학생 이름과 휴대폰 번호 뒤 4자리를 확인해 주세요.'
+  not_found: '흑석고 명단에서 찾지 못했습니다. 학생 이름을 다시 확인해 주세요.',
+  too_many: '접수가 잠시 멈췄습니다. 10분 뒤에 다시 신청해 주세요.',
+  ambiguous: '같은 이름의 학생이 있어 바로 접수하지 못했습니다. 학원으로 연락해 주세요.',
+  invalid: '학생 이름을 확인해 주세요.'
 };
 $('apply').addEventListener('input', () => say(''));
 let busy = false;
 async function submit(courses) {
   if (busy) return;
-  const name = $('name').value.trim(), last4 = $('last4').value;
+  const name = $('name').value.trim();
   if (name.length < 2) { say('학생 이름을 적어 주세요.'); return $('name').focus(); }
-  if (last4.length !== 4) { say('휴대폰 번호 뒤 4자리를 적어 주세요.'); return $('last4').focus(); }
   busy = true; say(''); $('send').disabled = $('no').disabled = true; $('send').textContent = '보내는 중…';
   try {
-    const r = await rpc('special_lecture_apply', { p_name: name, p_last4: last4, p_courses: courses, p_memo: $('memo').value.trim() || null });
+    const r = await rpc('special_lecture_apply', { p_name: name, p_courses: courses, p_memo: $('memo').value.trim() || null });
     r.ok ? finish(r) : say(WHY[r.reason] || WHY.invalid);
   } catch (e) { say('연결이 원활하지 않아 접수되지 않았습니다. 잠시 뒤 다시 눌러 주세요.'); }
   busy = false; $('send').disabled = $('no').disabled = false; $('send').textContent = '특강 신청하기';

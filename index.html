@@ -22,7 +22,7 @@
 <header class="top"><div class="wrap">
   <img class="logo" src="img/logo.png" alt="옳은영어 ORUN ENGLISH" width="240" height="223">
   <h1>흑석고 예비고2<br>겨울방학 특강 신청</h1>
-  <p>수업을 고르고 학생 이름과 휴대폰 번호 뒤 4자리를 적어 주세요. 요일이 달라 두 수업을 함께 들을 수 있습니다.</p>
+  <p>수업을 고르고 학생 이름을 적어 주세요. 요일이 달라 두 수업을 함께 들을 수 있습니다.</p>
 </div></header>
 
 <main id="main">
@@ -31,12 +31,11 @@
     <h2>신청서</h2>
     <ul class="chosen" id="chosen" aria-live="polite"></ul>
     <label>학생 이름<input id="name" name="name" autocomplete="off" maxlength="20" required></label>
-    <label>휴대폰 번호 뒤 4자리 <span class="hint">학원에 등록된 학부모님 또는 학생 번호</span><input id="last4" name="last4" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" required></label>
     <label>남기실 말씀 <span>선택</span><textarea id="memo" name="memo" maxlength="300"></textarea></label>
     <p class="msg" id="msg" role="alert" hidden></p>
     <button class="send" id="send" type="submit">특강 신청하기</button>
     <button class="no" id="no" type="button">이번에는 신청하지 않을게요</button>
-    <p class="fine">적어 주신 이름과 번호는 학원 명단 확인에만 쓰며, 번호 4자리는 저장하지 않습니다.</p>
+    <p class="fine">적어 주신 이름은 학원 명단 확인과 특강 접수에만 씁니다.</p>
   </form>
 </main>
 <section class="apply done" id="done" tabindex="-1" hidden></section>

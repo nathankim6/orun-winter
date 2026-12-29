@@ -17,7 +17,7 @@
 <form class="apply" id="login">
   <img class="logo" src="img/logo.png" alt="옳은영어" width="240" height="223">
   <h2 style="margin:18px 0 16px">특강 신청 현황</h2>
-  <label>옳은홈워크 선생님 접속코드<input id="code" type="password" autocomplete="current-password" required></label>
+  <label>관리자 비밀번호<input id="code" type="password" autocomplete="current-password" required></label>
   <p class="msg" id="msg" role="alert" hidden></p>
   <button class="send">현황 보기</button>
 </form>
@@ -32,15 +32,15 @@ const $ = id => document.getElementById(id); let code = '', rows = [];
 const when = t => t ? new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) : '';
 const mark = (r, k) => !r.responded ? '미응답' : !r[k + '_at'] ? '신청 안 함' : r[k + '_no'] > 20 ? '대기 ' + (r[k + '_no'] - 20) : '신청';
 async function load() {
-  const r = await rpc('special_lecture_list', {}, { 'x-orun-code': code }); if (!r.ok) return false;
+  const r = await rpc('special_lecture_list', { p_password: code }); if (!r.ok) return r.reason;
   rows = r.rows; const n = f => rows.filter(f).length;
   $('sum').innerHTML = [['선지판별', n(r => r.trap_at)], ['패러프레이징', n(r => r.words_at)], ['신청 안 함', n(r => r.responded && !r.trap_at && !r.words_at)], ['미응답', n(r => !r.responded)]].map(([a, b]) => `<li>${a}<b>${b}명</b></li>`).join('');
   $('rows').replaceChildren(...rows.map(r => { const tr = document.createElement('tr');
     [r.name, r.grade, mark(r, 'trap'), mark(r, 'words'), r.memo || '', when(r.updated_at)].forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; if (i === 2 || i === 3) td.className = v === '신청' ? 'y' : v.startsWith('대기') ? 'w' : 'q'; tr.append(td); }); return tr; }));
-  return true;
+  return 'ok';
 }
 $('login').onsubmit = async e => { e.preventDefault(); code = $('code').value.trim(); let t = '';
-  try { if (await load()) { $('login').hidden = true; $('list').hidden = false; return; } t = '접속코드를 확인해 주세요. 관리자 또는 흑석고 담당 코드만 볼 수 있습니다.'; } catch (x) { t = '연결이 원활하지 않습니다. 잠시 뒤 다시 눌러 주세요.'; }
+  try { const s = await load(); if (s === 'ok') { $('login').hidden = true; $('list').hidden = false; return; } t = s === 'locked' ? '비밀번호를 여러 번 틀려 잠겼습니다. 하루 뒤에 다시 시도해 주세요.' : '비밀번호가 맞지 않습니다.'; } catch (x) { t = '연결이 원활하지 않습니다. 잠시 뒤 다시 눌러 주세요.'; }
   $('msg').textContent = t; $('msg').hidden = false; };
 $('re').onclick = () => load().catch(() => alert('불러오지 못했습니다. 다시 눌러 주세요.'));
 $('csv').onclick = () => { const safe = v => '"' + String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';

@@ -23,6 +23,7 @@
   <img class="logo" src="img/logo.png" alt="옳은영어 ORUN ENGLISH" width="240" height="223">
   <h1>흑석고 예비고2<br>겨울방학 특강 신청</h1>
   <p>수업을 고르고 학생 이름을 적어 주세요. 요일이 달라 두 수업을 함께 들을 수 있습니다.</p>
+  <div class="deal"><span>두 특강 함께 신청하면</span><strong>400,000원</strong><s>500,000원</s><em>교재비 무료</em></div>
 </div></header>
 
 <main id="main">
@@ -30,6 +31,7 @@
   <form class="apply" id="apply" novalidate>
     <h2>신청서</h2>
     <ul class="chosen" id="chosen" aria-live="polite"></ul>
+    <div class="price" id="price" aria-live="polite" hidden></div>
     <label>학생 이름<input id="name" name="name" autocomplete="off" maxlength="20" required></label>
     <label>남기실 말씀 <span>선택</span><textarea id="memo" name="memo" maxlength="300"></textarea></label>
     <p class="msg" id="msg" role="alert" hidden></p>

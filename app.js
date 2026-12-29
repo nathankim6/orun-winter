@@ -15,7 +15,7 @@ $('courses').innerHTML = COURSES.map(c => `
       <div><dt>기간</dt><dd>${c.dates} <small>설 연휴(2/6~2/9) 휴강</small></dd></div>
       <div><dt>수업일</dt><dd>1월 ${days(c, 1)}일<br>2월 ${days(c, 2)}일<br><small>총 12회, 16시간</small></dd></div>
       <div><dt>수강료</dt><dd>${c.fee}</dd></div>
-      <div><dt>교재</dt><dd>${c.book} <small>자체 제작, ${c.bookFee}</small></dd></div>
+      <div><dt>교재</dt><dd>${c.book} <small>자체 제작, 교재비 ${c.bookFee}</small></dd></div>
       <div><dt>정원</dt><dd>${c.seats}</dd></div>
     </dl>
     <details><summary>날짜별 12차시 커리큘럼 보기</summary>
@@ -26,6 +26,10 @@ $('courses').innerHTML = COURSES.map(c => `
     <button class="pick" type="button" aria-pressed="false"><i aria-hidden="true"></i><span>${c.name} 선택</span></button>
   </div>
 </article>`).join('');
+
+const priceHtml = n => n === 2
+  ? `<div><span>수강료</span><b><s>${PRICE.bothFull}</s> ${PRICE.both}</b></div><div><span>교재비</span><b><s>20,000원</s> 무료</b></div>`
+  : `<div><span>수강료</span><b>${PRICE.one}</b></div><div><span>교재비</span><b>${PRICE.book}</b></div><p>다른 특강도 함께 신청하면 두 과목 ${PRICE.both}, 교재비는 무료입니다.</p>`;
 
 let formSeen = false;
 function render() {
@@ -38,7 +42,8 @@ function render() {
   $('chosen').innerHTML = list.length
     ? list.map(c => `<li data-id="${c.id}"><b>${c.name}</b><span>${c.days} ${c.time}</span></li>`).join('')
     : '<li class="none">위에서 들을 수업을 선택해 주세요.</li>';
-  $('barText').textContent = list.map(c => c.name).join(' + ');
+  $('price').hidden = !list.length; $('price').innerHTML = list.length ? priceHtml(list.length) : '';
+  $('barText').textContent = list.length === 2 ? `두 특강 ${PRICE.both}, 교재비 무료` : list.map(c => c.name + ' ' + PRICE.one).join('');
   const bar = list.length > 0 && !formSeen && !$('main').hidden;
   $('bar').hidden = !bar; document.body.classList.toggle('has-bar', bar);
 }
@@ -84,10 +89,10 @@ function finish(r) {
   $('done').innerHTML = `
     <img src="img/${got.length ? 'bird' : 'magnifier'}.webp" alt="" width="560" height="${got.length ? 269 : 306}">
     <h2>${got.length ? '신청이 접수되었습니다' : '답변해 주셔서 감사합니다'}</h2>
-    ${got.length ? `<ul class="chosen">${got.map(c => `<li data-id="${c.id}"><b>${c.name}${r[c.id] === 'wait' ? ' (대기)' : ''}</b><span>${c.dates} ${c.days} ${c.time}</span></li>`).join('')}</ul>` : '<p>이번 특강은 신청하지 않는 것으로 접수했습니다.</p>'}
+    ${got.length ? `<ul class="chosen">${got.map(c => `<li data-id="${c.id}"><b>${c.name}${r[c.id] === 'wait' ? ' (대기)' : ''}</b><span>${c.dates} ${c.days} ${c.time}</span></li>`).join('')}</ul>${wait ? '' : `<div class="price">${got.length === 2 ? priceHtml(2) : priceHtml(1).replace(/<p>.*<\/p>/, '')}</div>`}` : '<p>이번 특강은 신청하지 않는 것으로 접수했습니다.</p>'}
     ${wait ? '<p>정원이 차서 대기로 접수된 수업이 있습니다. 자리가 나면 연락드리겠습니다.</p>' : ''}
     <p class="fine">내용을 바꾸시려면 같은 이름으로 다시 신청해 주세요. 마지막 내용으로 저장됩니다.</p>
     <button class="no" type="button" onclick="location.reload()">다시 신청하기</button>`;
-  $('main').hidden = true; document.querySelector('.top p').hidden = true; $('done').hidden = false; render();
+  $('main').hidden = true; document.querySelector('.top p').hidden = document.querySelector('.deal').hidden = true; $('done').hidden = false; render();
   scrollTo(0, 0); $('done').focus({ preventScroll: true });
 }

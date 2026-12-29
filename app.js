@@ -9,7 +9,7 @@ $('courses').innerHTML = COURSES.map(c => `
     <p class="desc">${c.desc}</p>
     <dl>
       <div><dt>시간</dt><dd>${c.days} ${c.time} <small>회당 80분</small></dd></div>
-      <div><dt>기간</dt><dd>${c.dates} <small>12회, 총 16시간</small></dd></div>
+      <div><dt>기간</dt><dd>${c.dates} <small>12회, 총 16시간<br>설 연휴(~2/12) 휴강</small></dd></div>
       <div><dt>수강료</dt><dd>${c.fee}</dd></div>
       <div><dt>교재</dt><dd>${c.book} <small>자체 제작, ${c.bookFee}</small></dd></div>
       <div><dt>정원</dt><dd>${c.seats}</dd></div>
